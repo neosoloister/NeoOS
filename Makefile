@@ -24,6 +24,19 @@ $(DISK_IMG): $(BOOT_BIN)
 	@# write boot sector to LBA 0
 	dd if=$(BOOT_BIN) of=$(DISK_IMG) conv=notrunc bs=512 count=1 status=none
 
+STAGE2_SRC := src/boot/stage2.asm
+STAGE2_BIN := $(BUILD)/stage2.bin
+
+$(STAGE2_BIN): $(STAGE2_SRC)
+	@mkdir -p $(BUILD)
+	nasm -f bin $< -o $@
+
+$(DISK_IMG): $(BOOT_BIN) $(STAGE2_BIN)
+	@mkdir -p $(BUILD)
+	dd if=/dev/zero of=$(DISK_IMG) bs=512 count=2880 status=none
+	dd if=$(BOOT_BIN)   of=$(DISK_IMG) bs=512 count=1 conv=notrunc status=none
+	dd if=$(STAGE2_BIN) of=$(DISK_IMG) bs=512 seek=1 conv=notrunc status=none
+
 run: $(DISK_IMG)
 	$(QEMU) -drive format=raw,file=$(DISK_IMG)
 

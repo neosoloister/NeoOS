@@ -1,0 +1,11 @@
+.key_loop:
+    xor ah, ah         ; Clear AH
+    int 0x16           ; Call BIOS keyboard interrupt
+    test al, al       ; If no key pressed
+    jz .key_loop      ; Keep waiting
+
+    mov ah, 0x0E      ; BIOS teletype
+    mov bh, 0x00      ; Page number
+    mov bl, 0x07      ; Text attribute
+    int 0x10          ; Call BIOS video interrupt (Echo)
+    jmp .key_loop     ; Repeat
